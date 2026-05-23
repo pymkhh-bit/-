@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>⚡ AVENGERS ESCAPE ROOM — 현재진행형 3분 미션</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05080f; --bg2:#0b0f1a; --bg3:#101828; --card:#0d1222;
+  --gold:#f0c040; --gold2:#ffe066; --blue:#1e90ff; --blue2:#5bb8ff;
+  --red:#e03030; --red2:#ff5555; --green:#22c55e; --green2:#4ade80;
+  --purple:#a855f7; --orange:#f97316; --orange2:#fdba74;
+  --border:rgba(30,144,255,0.22); --border2:rgba(30,144,255,0.5);
+  --text:#dde6f8; --text2:#8fb0d8; --muted:#4d678a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:radial-gradient(circle at top,#102448 0%,#05080f 48%,#02040a 100%);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden;}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:24px 16px 60px;min-height:100vh;display:flex;flex-direction:column;align-items:center;}
+.screen{display:none;width:100%;}
+.screen.active{display:block;}
+.site-header{text-align:center;padding:30px 10px 22px;}
+.logo{font-family:'Bebas Neue',cursive;font-size:clamp(38px,7vw,70px);letter-spacing:5px;line-height:1.02;background:linear-gradient(130deg,var(--gold),var(--blue2),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200%;animation:shimmer 3s linear infinite;text-shadow:0 0 20px rgba(30,144,255,.25);}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.header-sub{font-size:13px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:8px;}
+.start-card,.q-card,.end-card{background:rgba(13,18,34,.94);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:18px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.04);}
+.grammar-title{font-family:'Bebas Neue',cursive;color:var(--gold);font-size:24px;letter-spacing:2px;margin-bottom:12px;}
+.formula{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(30,144,255,.08);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin:10px 0 16px;}
+.pill{font-weight:800;border-radius:8px;padding:4px 12px;font-size:14px;}
+.be{background:rgba(30,144,255,.18);color:var(--blue2)}.ving{background:rgba(240,192,64,.18);color:var(--gold2)}.not{background:rgba(224,48,48,.18);color:var(--red2)}
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px;}
+.rule{background:rgba(16,24,40,.92);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;color:var(--text2);line-height:1.7;}
+.rule strong{display:block;color:var(--blue2);font-size:13px;margin-bottom:4px;}
+.rule code{color:var(--gold);background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;}
+.start-btn,.next-btn,.restart-btn,.check-btn{border:none;cursor:pointer;font-family:'Bebas Neue',cursive;letter-spacing:2px;transition:.18s;}
+.start-btn{display:block;margin:26px auto 4px;background:linear-gradient(135deg,var(--blue),var(--gold));color:#06101f;border-radius:14px;padding:15px 42px;font-size:28px;box-shadow:0 0 28px rgba(30,144,255,.35);}
+.start-btn:hover,.next-btn:hover,.restart-btn:hover{transform:translateY(-2px) scale(1.02);}
+.notice{text-align:center;color:var(--text2);font-size:13px;margin-top:10px;}
+.hud{display:grid;grid-template-columns:140px 1fr 120px;gap:12px;align-items:center;margin:8px 0 18px;}
+.hud-box{background:rgba(11,15,26,.9);border:1px solid var(--border2);border-radius:14px;padding:12px;text-align:center;}
+.hud-label{font-size:11px;color:var(--text2);letter-spacing:1px;margin-bottom:3px;}
+.hud-val{font-family:'Bebas Neue',cursive;font-size:35px;color:var(--gold);line-height:1;letter-spacing:2px;}
+.hud-val.danger{color:var(--red2);animation:danger .4s ease-in-out infinite alternate;}
+@keyframes danger{from{transform:scale(1)}to{transform:scale(1.12);text-shadow:0 0 18px rgba(255,85,85,.8)}}
+.progress-area{min-width:0;}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
+.dot.current{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(240,192,64,.35)}
+.dot.ok{background:rgba(34,197,94,.25);border-color:var(--green2);color:var(--green2)}
+.dot.no{background:rgba(224,48,48,.22);border-color:var(--red2);color:var(--red2)}
+.progress-track{height:10px;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:10px;transition:.35s;}
+.q-card{animation:pop .35s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.q-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:3px 11px;letter-spacing:.5px;}
+.easy{background:rgba(34,197,94,.15);color:var(--green2)}.mid{background:rgba(240,192,64,.16);color:var(--gold2)}.hard{background:rgba(224,48,48,.16);color:var(--red2)}
+.type{background:rgba(30,144,255,.14);color:var(--blue2)}
+.q-num{font-family:'Bebas Neue',cursive;color:var(--gold);font-size:24px;letter-spacing:2px;}
+.q-text{font-size:18px;font-weight:700;line-height:1.85;white-space:pre-line;margin-bottom:16px;color:#f1f6ff;}
+.hint{background:rgba(30,144,255,.07);border-left:3px solid var(--blue);border-radius:8px;padding:10px 13px;color:var(--text2);font-size:13px;margin-bottom:16px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt{background:rgba(16,24,40,.98);border:1px solid var(--border2);color:var(--text);border-radius:12px;padding:12px 14px;text-align:left;font-weight:700;cursor:pointer;transition:.15s;font-family:'Noto Sans KR',sans-serif;font-size:15px;}
+.opt:hover:not(:disabled){background:rgba(30,144,255,.15);transform:translateX(3px);}
+.opt.correct{background:rgba(34,197,94,.18);border-color:var(--green2);color:var(--green2)}
+.opt.wrong{background:rgba(224,48,48,.18);border-color:var(--red2);color:var(--red2);animation:shake .32s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.input-row{display:flex;gap:8px;flex-wrap:wrap;}
+.answer-input{flex:1;min-width:220px;background:rgba(16,24,40,.98);border:1px solid var(--border2);border-radius:12px;color:var(--text);font-size:16px;padding:12px 14px;outline:none;}
+.answer-input:focus{border-color:var(--blue2)}
+.check-btn{background:rgba(30,144,255,.2);border:1px solid var(--blue2);border-radius:12px;color:var(--blue2);padding:10px 22px;font-size:19px;}
+.feedback{display:none;margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;}
+.feedback.ok{display:block;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:var(--green2)}
+.feedback.ng{display:block;background:rgba(224,48,48,.1);border:1px solid rgba(224,48,48,.35);color:var(--red2)}
+.next-btn{display:none;width:100%;margin-top:14px;background:linear-gradient(135deg,var(--blue),var(--gold));color:#06101f;border-radius:12px;padding:13px 24px;font-size:24px;}
+.flash{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.28);pointer-events:none;}
+.flash.show{display:flex;}
+.flash-text{font-family:'Bebas Neue',cursive;font-size:clamp(44px,10vw,90px);letter-spacing:5px;text-align:center;animation:burst .55s ease;}
+.flash-ok{color:var(--green2);text-shadow:0 0 35px rgba(74,222,128,.9)}.flash-no{color:var(--red2);text-shadow:0 0 35px rgba(255,85,85,.9)}
+@keyframes burst{from{opacity:0;transform:scale(.45)}60%{transform:scale(1.1)}to{opacity:1;transform:scale(1)}}
+.end-card{text-align:center;max-width:680px;margin:40px auto 0;}
+.end-icon{font-size:64px;margin-bottom:10px;animation:bounce .7s ease infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.end-title{font-family:'Bebas Neue',cursive;font-size:48px;letter-spacing:4px;color:var(--gold);}
+.end-score{font-family:'Bebas Neue',cursive;font-size:44px;color:var(--blue2);letter-spacing:3px;margin:8px 0;}
+.end-msg{color:var(--text2);line-height:1.9;margin:12px auto 20px;}
+.result-dots{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0 20px;}
+.result-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}
+.result-dot.ok{background:var(--green);color:white}.result-dot.no{background:var(--red);color:white}.result-dot.skip{background:rgba(255,255,255,.12);color:var(--muted)}
+.restart-btn{background:rgba(30,144,255,.16);border:2px solid var(--blue2);color:var(--blue2);border-radius:12px;padding:12px 36px;font-size:24px;}
+@media(max-width:700px){.hud{grid-template-columns:1fr 1fr}.progress-area{grid-column:1/3;order:3}.opts{grid-template-columns:1fr}.start-card,.q-card,.end-card{padding:20px}.q-text{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="flash" id="flash"><div class="flash-text" id="flashText"></div></div>
+<div class="wrap">
+  <section id="start" class="screen active">
+    <div class="site-header">
+      <div class="logo">⚡ AVENGERS<br>ESCAPE ROOM ⚡</div>
+      <div class="header-sub">Present Progressive · 3-minute grammar mission</div>
+    </div>
+    <div class="start-card">
+      <div class="grammar-title">⚡ 핵심 문법 — 현재진행형</div>
+      <div class="formula"><span class="pill be">be동사</span><span>+</span><span class="pill ving">동사원형 + -ing</span><span style="color:var(--text2)">→ ~하고 있다</span></div>
+      <div class="formula"><span class="pill be">be동사</span><span>+</span><span class="pill not">not</span><span>+</span><span class="pill ving">동사원형 + -ing</span><span style="color:var(--text2)">→ ~하고 있지 않다</span></div>
+      <div class="rule-grid">
+        <div class="rule"><strong>일반 동사</strong>그냥 <code>-ing</code> 붙이기<br>walk → <code>walking</code></div>
+        <div class="rule"><strong>-e로 끝나는 동사</strong>e를 빼고 <code>-ing</code><br>write → <code>writing</code></div>
+        <div class="rule"><strong>-ie로 끝나는 동사</strong>ie → y + <code>-ing</code><br>lie → <code>lying</code></div>
+        <div class="rule"><strong>단모음+단자음</strong>자음 한 번 더 + <code>-ing</code><br>run → <code>running</code></div>
+      </div>
+      <button class="start-btn" onclick="startGame()">START MISSION</button>
+      <div class="notice">⏰ 제한 시간은 3분입니다. 한 문제씩 풀고 다음 문항으로 이동하세요.</div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="site-header" style="padding:12px 10px 8px">
+      <div class="logo" style="font-size:clamp(30px,5vw,48px)">⚡ AVENGERS MISSION ⚡</div>
+    </div>
+    <div class="hud">
+      <div class="hud-box"><div class="hud-label">⏰ 남은 시간</div><div class="hud-val" id="timer">3:00</div></div>
+      <div class="progress-area">
+        <div class="dots" id="dots"></div>
+        <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+      </div>
+      <div class="hud-box"><div class="hud-label">🏆 점수</div><div class="hud-val" id="score">0</div></div>
+    </div>
+    <div id="qArea"></div>
+  </section>
+
+  <section id="end" class="screen">
+    <div class="end-card">
+      <div class="end-icon" id="endIcon">🏆</div>
+      <div class="end-title" id="endTitle">MISSION COMPLETE!</div>
+      <div class="end-score" id="endScore">0점</div>
+      <div class="result-dots" id="resultDots"></div>
+      <div class="end-msg" id="endMsg"></div>
+      <button class="restart-btn" onclick="restartGame()">PLAY AGAIN</button>
+    </div>
+  </section>
+
+  <section id="timeout" class="screen">
+    <div class="end-card">
+      <div class="end-icon">⏰</div>
+      <div class="end-title">TIME OVER!</div>
+      <div class="end-score" id="timeoutScore">0점</div>
+      <div class="result-dots" id="timeoutDots"></div>
+      <div class="end-msg">3분이 지났습니다. 현재진행형 핵심 규칙을 다시 확인하고 재도전하세요!</div>
+      <button class="restart-btn" onclick="restartGame()">RETRY</button>
+    </div>
+  </section>
+</div>
+<script>
+const QUESTIONS=[
+{id:1,lv:'easy',type:'형태변환',q:'다음 동사의 -ing 형태로 알맞은 것은?\n\nwalk → ___',hint:'일반적인 경우: 그냥 -ing를 붙입니다.',kind:'mc',opts:['walkeing','walking','walkking','walke'],ans:'walking'},
+{id:2,lv:'easy',type:'형태변환',q:'다음 동사의 -ing 형태로 알맞은 것은?\n\nwrite → ___',hint:'-e로 끝나는 동사: e를 없애고 -ing를 붙입니다.',kind:'mc',opts:['writeing','writing','writting','writeng'],ans:'writing'},
+{id:3,lv:'easy',type:'형태변환',q:'다음 동사의 -ing 형태로 알맞은 것은?\n\nrun → ___',hint:'단모음+단자음: 자음을 한 번 더 쓰고 -ing를 붙입니다.',kind:'mc',opts:['runing','running','runeing','runne'],ans:'running'},
+{id:4,lv:'easy',type:'형태변환',q:'다음 동사의 -ing 형태로 알맞은 것은?\n\nlie → ___',hint:'-ie로 끝나는 동사: ie → y로 바꾸고 -ing를 붙입니다.',kind:'mc',opts:['lieing','lying','liying','liing'],ans:'lying'},
+{id:5,lv:'easy',type:'형태변환',q:'빈칸에 알맞은 -ing 형태를 쓰시오.\n\nswim → ___',hint:'단모음+단자음: m을 한 번 더 쓰고 -ing',kind:'fill',ans:'swimming'},
+{id:6,lv:'mid',type:'어법선택',q:'괄호 안에서 알맞은 것을 고르시오.\n\nIt ( is snowing / snowed ) now.',hint:'now가 있으면 현재진행형을 떠올립니다.',kind:'mc',opts:['is snowing','snowed'],ans:'is snowing'},
+{id:7,lv:'mid',type:'어법선택',q:'괄호 안에서 알맞은 것을 고르시오.\n\nShe ( is / are ) taking a picture now.',hint:'주어 She는 3인칭 단수입니다.',kind:'mc',opts:['is','are'],ans:'is'},
+{id:8,lv:'mid',type:'어법선택',q:'괄호 안에서 알맞은 것을 고르시오.\n\nMike and I ( am / are ) eating lunch now.',hint:'Mike and I는 복수 주어입니다.',kind:'mc',opts:['am','are'],ans:'are'},
+{id:9,lv:'mid',type:'어법선택',q:'괄호 안에서 알맞은 것을 고르시오.\n\nThey are ( makeing / making ) a cake now.',hint:'make는 e를 빼고 -ing를 붙입니다.',kind:'mc',opts:['makeing','making'],ans:'making'},
+{id:10,lv:'mid',type:'어법선택',q:'괄호 안에서 알맞은 것을 고르시오.\n\nMy brother ( is ride / is riding ) his bicycle now.',hint:'현재진행형은 be동사 + 동사원형-ing입니다.',kind:'mc',opts:['is ride','is riding'],ans:'is riding'},
+{id:11,lv:'hard',type:'시제변환',q:'밑줄 친 동사를 현재진행형으로 바꿔 문장을 완성하시오.\n\nI watch TV every day.\n→ I ___ TV now.\n\n( ___ 에 들어갈 현재진행형 전체를 쓰시오 )',hint:'I + am + watching',kind:'fill',ans:'am watching'},
+{id:12,lv:'hard',type:'시제변환',q:'밑줄 친 동사를 현재진행형으로 바꿔 문장을 완성하시오.\n\nShe reads a newspaper every morning.\n→ She ___ a newspaper now.',hint:'She + is + reading',kind:'fill',ans:'is reading'},
+{id:13,lv:'hard',type:'시제변환',q:'밑줄 친 동사를 현재진행형으로 바꿔 문장을 완성하시오.\n\nThey always run in the park.\n→ They ___ in the park now.',hint:'They + are + running',kind:'fill',ans:'are running'},
+{id:14,lv:'hard',type:'문장완성',q:'다음 우리말을 영어 현재진행형으로 완성하시오.\n\n“그녀는 지금 저녁을 요리하고 있지 않다.”\n→ She ___ dinner now.\n\n( 부정형 전체를 쓰시오 )',hint:'부정형: be동사 + not + 동사원형-ing',kind:'fill',ans:'is not cooking'},
+{id:15,lv:'hard',type:'문장완성',q:'주어진 단어를 모두 활용하여 현재진행형 문장을 완성하시오.\n\n( Ann / wash / her hair / now )\n→ ___',hint:'Ann은 3인칭 단수 → is. wash → washing',kind:'fill',ans:'Ann is washing her hair now.'}
+];
+let cur=0,score=0,answered=false,tLeft=180,timerID=null,results=[];
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function startGame(){cur=0;score=0;answered=false;results=[];tLeft=180;document.getElementById('score').textContent='0';makeDots();showScreen('game');startTimer();renderQ();}
+function restartGame(){clearInterval(timerID);showScreen('start');}
+function startTimer(){clearInterval(timerID);updateTimer();timerID=setInterval(()=>{tLeft--;updateTimer();if(tLeft<=0){clearInterval(timerID);showTimeout();}},1000);}
+function updateTimer(){const m=Math.floor(tLeft/60),s=String(tLeft%60).padStart(2,'0');const el=document.getElementById('timer');el.textContent=`${m}:${s}`;el.className='hud-val'+(tLeft<=60?' danger':'');}
+function makeDots(){const d=document.getElementById('dots');d.innerHTML='';for(let i=0;i<QUESTIONS.length;i++){const x=document.createElement('div');x.className='dot';x.id='dot'+i;x.textContent=i+1;d.appendChild(x);}}
+function updateDots(){for(let i=0;i<QUESTIONS.length;i++){const d=document.getElementById('dot'+i);if(!d)continue;d.className='dot';if(results[i]===true)d.classList.add('ok');else if(results[i]===false)d.classList.add('no');else if(i===cur)d.classList.add('current');}document.getElementById('progress').style.width=(cur/QUESTIONS.length*100)+'%';}
+function lvLabel(lv){return lv==='easy'?'난이도 하':lv==='mid'?'난이도 중':'난이도 상';}
+function renderQ(){if(cur>=QUESTIONS.length){showEnd();return;}answered=false;updateDots();const q=QUESTIONS[cur];let html=`<div class="q-card"><div class="q-meta"><span class="q-num">Q${cur+1}</span><span class="badge ${q.lv}">${lvLabel(q.lv)}</span><span class="badge type">${q.type}</span></div><div class="q-text">${escapeHtml(q.q)}</div><div class="hint">💡 힌트: ${escapeHtml(q.hint)}</div>`;
+if(q.kind==='mc'){html+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="pickMC(${i})">${String.fromCharCode(65+i)}. ${escapeHtml(o)}</button>`).join('')}</div>`;}else{html+=`<div class="input-row"><input class="answer-input" id="answerInput" placeholder="답을 입력하세요..." onkeydown="if(event.key==='Enter')checkFill()"><button class="check-btn" onclick="checkFill()">확인</button></div>`;}
+html+=`<div class="feedback" id="feedback"></div><button class="next-btn" id="nextBtn" onclick="nextQ()">${cur<QUESTIONS.length-1?'다음 문항 →':'최종 결과 확인!'}</button></div>`;document.getElementById('qArea').innerHTML=html;}
+function normalize(s){return String(s).trim().toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');}
+function pickMC(i){if(answered)return;answered=true;const q=QUESTIONS[cur];document.querySelectorAll('.opt').forEach(b=>b.disabled=true);const ok=q.opts[i]===q.ans;finishAnswer(ok,i);}
+function checkFill(){if(answered)return;const v=document.getElementById('answerInput').value;const q=QUESTIONS[cur];const ok=normalize(v)===normalize(q.ans);answered=true;finishAnswer(ok,null);}
+function finishAnswer(ok,idx){const q=QUESTIONS[cur];results[cur]=ok;if(ok){let pts=q.lv==='easy'?10:q.lv==='mid'?20:30;score+=pts;document.getElementById('score').textContent=score;if(idx!==null)document.getElementById('opt'+idx).classList.add('correct');const inp=document.getElementById('answerInput');if(inp){inp.style.borderColor='var(--green2)';inp.disabled=true;}feedback('ok',`✅ 정답! +${pts}점<br>미션 클리어!`);flash(`정답!\n+${pts}`,true);}else{if(idx!==null){document.getElementById('opt'+idx).classList.add('wrong');const correctIndex=q.opts.indexOf(q.ans);if(correctIndex>=0)document.getElementById('opt'+correctIndex).classList.add('correct');}const inp=document.getElementById('answerInput');if(inp){inp.style.borderColor='var(--red2)';inp.disabled=true;}feedback('ng',`❌ 오답!<br>정답: <strong>${escapeHtml(q.ans)}</strong>`);flash('오답!',false);}document.querySelectorAll('.check-btn').forEach(b=>b.disabled=true);document.getElementById('nextBtn').style.display='block';updateDots();}
+function feedback(cls,msg){const f=document.getElementById('feedback');f.className='feedback '+cls;f.innerHTML=msg;}
+function nextQ(){cur++;renderQ();}
+function flash(msg,ok){const f=document.getElementById('flash'),t=document.getElementById('flashText');t.textContent=msg;t.className='flash-text '+(ok?'flash-ok':'flash-no');f.classList.add('show');setTimeout(()=>f.classList.remove('show'),850);}
+function showEnd(){clearInterval(timerID);showScreen('end');document.getElementById('progress').style.width='100%';const total=QUESTIONS.reduce((a,q)=>a+(q.lv==='easy'?10:q.lv==='mid'?20:30),0);const solved=results.filter(Boolean).length;document.getElementById('endScore').textContent=`${score}점 / ${total}점`;let pct=score/total;document.getElementById('endIcon').textContent=pct>=.85?'🏆':pct>=.6?'⚡':'💪';document.getElementById('endTitle').textContent=pct>=.85?'AVENGERS ASSEMBLE!':pct>=.6?'MISSION CLEAR!':'MISSION COMPLETE';document.getElementById('endMsg').innerHTML=`총 ${QUESTIONS.length}문항 중 <strong>${solved}문항</strong>을 맞혔습니다.<br>남은 시간: <strong>${tLeft}초</strong>`;renderResultDots('resultDots');}
+function showTimeout(){showScreen('timeout');document.getElementById('timeoutScore').textContent=`${score}점 / ${cur}문항 진행`;renderResultDots('timeoutDots');}
+function renderResultDots(id){const c=document.getElementById(id);c.innerHTML='';for(let i=0;i<QUESTIONS.length;i++){const d=document.createElement('div');d.className='result-dot '+(results[i]===true?'ok':results[i]===false?'no':'skip');d.textContent=i+1;c.appendChild(d);}}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])).replace(/\n/g,'<br>');}
+(function bg(){const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');let W,H,ps=[];function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}resize();addEventListener('resize',resize);for(let i=0;i<70;i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.4,vx:(Math.random()-.5)*.28,vy:-(Math.random()*.45+.08),a:Math.random()*.55+.15,c:['30,144,255','240,192,64','91,184,255'][Math.floor(Math.random()*3)]});function draw(){ctx.clearRect(0,0,W,H);ps.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${p.c},${p.a})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.y<0)p.y=H;if(p.x<0)p.x=W;if(p.x>W)p.x=0;});requestAnimationFrame(draw);}draw();})();
+</script>
+</body>
+</html>
